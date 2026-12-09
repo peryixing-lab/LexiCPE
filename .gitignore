@@ -1,0 +1,43 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Xcode & Swift
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcarchive
+*.app/
+*.dSYM.zip
+*.dSYM
+*.xcuserstate
+xcuserdata/
+*.xcuserdatad/
+*.moved-aside
+*.hmap
+*.ipa
+*.dmg
+*.pkg
+*.zip
+*.xccheckout
+*.xcscmblueprint
+Timeline.xctimeline
+Playground.xcworkspace
+
+# Backups, logs, patches & local artifacts
+.revert-backup-*/
+*.log
+*.patch
+*.tar.gz
+*.swp
+*.swo
+*~
+.env
+.env.*
+dist/
+tmp/

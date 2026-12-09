@@ -1,0 +1,162 @@
+name: Build macOS App
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'LexiCPE/**'
+      - 'LexiCPETests/**'
+      - 'LexiCPE.xcodeproj/**'
+      - '.github/workflows/build.yml'
+      - '.github/validate_pbxproj.py'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a GitHub release'
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Validate project
+        run: |
+          python3 .github/validate_pbxproj.py
+          xcodebuild -list -project LexiCPE.xcodeproj
+
+      - name: Unit tests
+        run: |
+          set -uo pipefail
+          LOG="$RUNNER_TEMP/test.log"
+          xcodebuild test \
+            -project LexiCPE.xcodeproj \
+            -scheme LexiCPE \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=YES \
+            CODE_SIGN_IDENTITY=- \
+            CODE_SIGNING_REQUIRED=YES > "$LOG" 2>&1
+          RC=$?
+          echo "---- summary ----"
+          grep -E "error:|TEST FAILED|Executed .* test" "$LOG" | head -40 || true
+          if [ $RC -ne 0 ]; then
+            echo "xcodebuild exited $RC"
+            exit $RC
+          fi
+
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Read version
+        id: ver
+        run: |
+          V=$(grep -m1 'MARKETING_VERSION = ' LexiCPE.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
+          B=$(grep -m1 'CURRENT_PROJECT_VERSION = ' LexiCPE.xcodeproj/project.pbxproj | sed 's/.*= \(.*\);/\1/')
+          echo "version=$V" >> $GITHUB_OUTPUT
+          echo "build=$B" >> $GITHUB_OUTPUT
+          echo "v$V ($B)"
+
+      - name: Validate project
+        run: |
+          python3 .github/validate_pbxproj.py
+          xcodebuild -list -project LexiCPE.xcodeproj
+
+      - name: Build
+        run: |
+          set -uo pipefail
+          LOG="$RUNNER_TEMP/build.log"
+          ARCHIVE="$RUNNER_TEMP/LexiCPE.xcarchive"
+          xcodebuild archive \
+            -project LexiCPE.xcodeproj \
+            -scheme LexiCPE \
+            -configuration Release \
+            -sdk macosx \
+            -archivePath "$ARCHIVE" \
+            -destination "generic/platform=macOS" \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY= \
+            SKIP_INSTALL=NO > "$LOG" 2>&1
+          RC=$?
+          echo "---- error summary ----"
+          grep -E "error:|BUILD FAILED|ARCHIVE FAILED" "$LOG" | head -40 || true
+          if [ $RC -ne 0 ]; then
+            echo "xcodebuild exited $RC"
+            exit $RC
+          fi
+          test -d "$ARCHIVE"
+
+      - name: Package macOS App
+        env:
+          SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+        run: |
+          set -euo pipefail
+          APP=$(find "$RUNNER_TEMP/LexiCPE.xcarchive" -name "LexiCPE.app" -maxdepth 5 | head -1)
+          test -d "$APP"
+          cp -R "$APP" "$RUNNER_TEMP/LexiCPE.app"
+          if [ -n "${SIGN_IDENTITY:-}" ]; then
+            codesign --force --options runtime --sign "$SIGN_IDENTITY" "$RUNNER_TEMP/LexiCPE.app"
+          else
+            # No Developer ID configured: ad-hoc signature with Hardened Runtime.
+            codesign --force --options runtime --sign - "$RUNNER_TEMP/LexiCPE.app"
+          fi
+          # Notarisation hook — enable once MACOS_SIGN_IDENTITY plus an Apple ID
+          # are configured as repository secrets. Do NOT run it while signing
+          # is ad-hoc: notarisation requires a Developer ID signature.
+          #   xcrun notarytool submit "$ZIP" --apple-id "$APPLE_ID" \
+          #     --team-id "$DEVELOPMENT_TEAM" --password "$APPLE_APP_PASSWORD" --wait
+          #   xcrun stapler staple "$RUNNER_TEMP/LexiCPE.app"
+          V="${{ steps.ver.outputs.version }}"
+          ZIP="$RUNNER_TEMP/LexiCPE-$V-macOS.zip"
+          DMG="$RUNNER_TEMP/LexiCPE-$V-macOS.dmg"
+          ditto -c -k --sequesterRsrc --keepParent "$RUNNER_TEMP/LexiCPE.app" "$ZIP"
+          mkdir -p "$RUNNER_TEMP/dmg-stage"
+          cp -R "$RUNNER_TEMP/LexiCPE.app" "$RUNNER_TEMP/dmg-stage/LexiCPE.app"
+          ln -s /Applications "$RUNNER_TEMP/dmg-stage/Applications"
+          hdiutil create -volname "LexiCPE" -srcfolder "$RUNNER_TEMP/dmg-stage" -ov -format UDZO "$DMG"
+          ls -lh "$DMG" "$ZIP"
+          echo "DMG_PATH=$DMG" >> $GITHUB_ENV
+          echo "ZIP_PATH=$ZIP" >> $GITHUB_ENV
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LexiCPE-macOS-v${{ steps.ver.outputs.version }}
+          path: |
+            ${{ env.DMG_PATH }}
+            ${{ env.ZIP_PATH }}
+          retention-days: 30
+
+      - name: Publish release
+        if: ${{ inputs.release }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          V="${{ steps.ver.outputs.version }}"
+          DMG_NAME="LexiCPE-$V-macOS.dmg"
+          ZIP_NAME="LexiCPE-$V-macOS.zip"
+          # The app verifies the download against these lines; see UpdateManager.
+          SHA_DMG=$(shasum -a 256 "$DMG_PATH" | awk '{print $1}')
+          SHA_ZIP=$(shasum -a 256 "$ZIP_PATH" | awk '{print $1}')
+          NOTES=$(printf '版本 v%s (macOS Universal)。\n\nSHA256(%s): %s\nSHA256(%s): %s\n' "$V" "$DMG_NAME" "$SHA_DMG" "$ZIP_NAME" "$SHA_ZIP")
+          gh release create "v$V" \
+            "${{ env.DMG_PATH }}#$DMG_NAME" \
+            "${{ env.ZIP_PATH }}#$ZIP_NAME" \
+            --title "LexiCPE v$V" \
+            --notes "$NOTES" \
+            --latest

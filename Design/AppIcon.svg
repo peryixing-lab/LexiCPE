@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>LexiCPE App Icon</title>
+  <desc>Wireless gateway mark on a pastel green squircle. Matches the LexiNote / LexiClash / LexiGlow icon family:
+        rx = 23.4% of canvas, pastel tint field, bold two-tone glyph, white glint at 1:30.
+        Regenerate every size with: swift Design/render-icon.swift</desc>
+
+  <!-- family rule: squircle radius 240 / 1024 -->
+  <rect width="1024" height="1024" rx="240" fill="#DEF0E4"/>
+
+  <!-- device chassis -->
+  <rect x="268" y="636" width="488" height="160" rx="68" fill="#0B7A45"/>
+
+  <!-- signal fan: concentric arcs centred on the chassis top edge, spanning the chassis width -->
+  <g fill="none" stroke="#2CB272" stroke-width="82" stroke-linecap="round">
+    <!-- r = 320, span +-50 deg -->
+    <path d="M267 430 A320 320 0 0 1 757 430"/>
+    <!-- r = 178, span +-50 deg -->
+    <path d="M376 522 A178 178 0 0 1 648 522"/>
+  </g>
+
+  <!-- family signature: white glint + halo at 1:30 -->
+  <circle cx="790" cy="202" r="62" fill="#FFFFFF" opacity=".35"/>
+  <circle cx="790" cy="202" r="36" fill="#FFFFFF"/>
+</svg>
