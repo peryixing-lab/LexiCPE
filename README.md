@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <strong>简体中文</strong> · <a href="./README.en.md">English</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/peryixing-lab/LexiCPE/releases/latest"><img src="https://img.shields.io/github/v/release/peryixing-lab/LexiCPE?style=flat-square&label=Release&color=0B7A45" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Universal-111111?style=flat-square" alt="macOS 13+ Universal" />
   <img src="https://img.shields.io/badge/Swift-5%20%C2%B7%20SwiftUI%20%C2%B7%20Zero%20Deps-2CB272?style=flat-square" alt="SwiftUI Zero Dependencies" />
