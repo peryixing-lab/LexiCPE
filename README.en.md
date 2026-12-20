@@ -16,7 +16,7 @@
   <a href="https://github.com/peryixing-lab/LexiCPE/releases/latest"><img src="https://img.shields.io/github/v/release/peryixing-lab/LexiCPE?style=flat-square&label=Release&color=0B7A45" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Universal-111111?style=flat-square" alt="macOS 13+ Universal" />
   <img src="https://img.shields.io/badge/Swift-5%20%C2%B7%20SwiftUI%20%C2%B7%20Zero%20Deps-2CB272?style=flat-square" alt="SwiftUI Zero Dependencies" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="MIT License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-blue.svg?style=flat-square" alt="MITNC-1.0" /></a>
 </p>
 
 <p align="center">
@@ -95,7 +95,7 @@ Go to [GitHub Releases](https://github.com/peryixing-lab/LexiCPE/releases/latest
 - **`LexiCPE-1.4.0-macOS.dmg`**: Double-click to mount and drag `LexiCPE.app` into your `Applications` folder;
 - **`LexiCPE-1.4.0-macOS.zip`**: Extract and move `LexiCPE.app` directly into `Applications`.
 
-> **First-Launch Note**: Current open-source releases use local ad-hoc signing (not notarized by Apple). If macOS warns *"cannot be verified"* or *"is damaged"* on first launch, right-click `LexiCPE.app` and choose **Open**, or run in Terminal:
+> **First-Launch Note**: Current releases use local ad-hoc signing (not notarized by Apple). If macOS warns *"cannot be verified"* or *"is damaged"* on first launch, right-click `LexiCPE.app` and choose **Open**, or run in Terminal:
 > ```bash
 > xattr -cr /Applications/LexiCPE.app
 > ```
@@ -165,6 +165,8 @@ swift Design/render-icon.swift
 
 ## License
 
-This project is open-sourced under the **[MIT License](LICENSE)**—feel free to use, modify, and distribute it.
+This project is licensed under **[MITNC-1.0](LICENSE)**.
+
+The license excludes Anthropic and the other parties defined in Section 2. Redistributors must retain the copyright and permission notices and Section 2.
 
 > This tool is intended solely for managing LAN 5G CPE gateway devices that you own and are authorized to administer, and contains no telemetry reporting or third-party service dependencies.

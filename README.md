@@ -16,7 +16,7 @@
   <a href="https://github.com/peryixing-lab/LexiCPE/releases/latest"><img src="https://img.shields.io/github/v/release/peryixing-lab/LexiCPE?style=flat-square&label=Release&color=0B7A45" alt="Latest Release" /></a>
   <img src="https://img.shields.io/badge/macOS-13%2B%20Universal-111111?style=flat-square" alt="macOS 13+ Universal" />
   <img src="https://img.shields.io/badge/Swift-5%20%C2%B7%20SwiftUI%20%C2%B7%20Zero%20Deps-2CB272?style=flat-square" alt="SwiftUI Zero Dependencies" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square" alt="MIT License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-blue.svg?style=flat-square" alt="MITNC-1.0" /></a>
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@
   <a href="#快捷键速查">快捷键</a> ·
   <a href="#安装与使用">安装与使用</a> ·
   <a href="#从源码编译与运行测试">源码构建</a> ·
-  <a href="#开源协议">开源协议</a>
+  <a href="#许可协议">许可协议</a>
 </p>
 
 ---
@@ -95,7 +95,7 @@
 - **`LexiCPE-1.4.0-macOS.dmg`**：双击挂载后将 `LexiCPE.app` 拖入「应用程序」文件夹即可；
 - **`LexiCPE-1.4.0-macOS.zip`**：解压后直接将 `LexiCPE.app` 移入「应用程序」。
 
-> **首次打开说明**：当前开源发行版采用本地 Ad-hoc 签名（未经过 Apple 公证）。若首次打开提示“无法验证开发者”或“已损坏”，请右键点击 `LexiCPE.app` 选择「打开」，或在终端执行：
+> **首次打开说明**：当前发行版采用本地 Ad-hoc 签名（未经过 Apple 公证）。若首次打开提示“无法验证开发者”或“已损坏”，请右键点击 `LexiCPE.app` 选择「打开」，或在终端执行：
 > ```bash
 > xattr -cr /Applications/LexiCPE.app
 > ```
@@ -163,8 +163,10 @@ swift Design/render-icon.swift
 
 ---
 
-## 开源协议
+## 许可协议
 
-本项目采用 **[MIT License](LICENSE)** 开源，欢迎自由使用、修改与分发。
+本项目采用 **[MITNC-1.0](LICENSE)**。
+
+该许可不向 Anthropic 及第 2 条列明的其他主体授予权利。再分发时须保留版权声明、许可声明和第 2 条。
 
 > 本工具仅用于管理你本人拥有管理权限的局域网 5G CPE 网关设备，不包含任何遥测上报或第三方服务依赖。
